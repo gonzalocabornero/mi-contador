@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f5">
+<meta name="description" content="Contador visual con palitos de cinco.">
+<link rel="manifest" href="manifest.json">
+<title>Mi contador</title>
+<style>
+:root{--bg:#f5f7f5;--card:#fff;--ink:#17221b;--muted:#758078;--green:#159447;--line:#dfe7e0;--done:#171b18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:28px 18px 48px}
+header{text-align:center;margin:10px 0 26px}h1{font-size:clamp(28px,7vw,38px);margin:0 0 7px;letter-spacing:-1.3px}header p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 26px #14271a0a}
+.entry{display:flex;gap:10px;align-items:end}.field{flex:1}label{display:block;font-size:13px;font-weight:650;margin:0 0 8px}
+input{width:100%;height:50px;border:1px solid var(--line);border-radius:13px;padding:0 14px;font-size:18px;background:#fff;color:var(--ink);outline:none}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px #15944720}
+button{border:0;border-radius:13px;background:var(--green);color:white;font-weight:700;font-size:15px;padding:0 19px;height:50px;cursor:pointer}
+button:active{transform:scale(.98)}button.secondary{background:#edf2ed;color:#26332a}
+.stats{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px;gap:10px}
+.stat-label{font-size:13px;color:var(--muted)}.count{font-size:15px;font-weight:750}
+.track{height:9px;border-radius:20px;background:#e8eee9;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.tools strong{font-size:15px}.tools span{font-size:12px;color:var(--muted)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.group{background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px 10px 10px;min-height:104px}
+.group-number{font-size:11px;color:var(--muted);margin:0 0 5px 3px}
+.tally{width:100%;height:64px;display:block;overflow:visible}
+.stick{stroke:var(--green);stroke-width:4.5;stroke-linecap:round;cursor:pointer;transition:stroke .15s,opacity .15s}
+.stick.done{stroke:var(--done)}.stick:focus{outline:none;filter:drop-shadow(0 0 2px #159447)}
+.stick-hit{stroke:transparent;stroke-width:17;cursor:pointer}
+.empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:14px}
+.success{display:none;margin-top:18px;padding:17px;border-radius:16px;background:#e9f7ed;color:#176b35;text-align:center;font-weight:750}
+.success.show{display:block}.success small{display:block;font-weight:500;margin-top:4px}
+.bottom{display:flex;justify-content:center;margin-top:20px}
+@media(max-width:390px){main{padding:22px 13px 36px}.panel{padding:14px}.groups{grid-template-columns:repeat(2,minmax(0,1fr))}.entry button{padding:0 14px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Mi contador</h1><p>Completa tus tareas, un palito cada vez.</p></header>
+<section class="panel">
+  <form class="entry" id="numberForm">
+    <div class="field"><label for="totalInput">¿Cuántos palitos necesitas?</label><input id="totalInput" type="number" min="1" max="500" inputmode="numeric" placeholder="Por ejemplo, 20" required></div>
+    <button type="submit">Crear</button>
+  </form>
+  <div class="stats">
+    <div><div class="stat-label">Progreso</div><div class="count" id="progressText">0 de 0 completados</div></div>
+    <button class="secondary" id="resetButton" type="button" style="height:38px;padding:0 13px;font-size:13px">Reiniciar</button>
+  </div>
+  <div class="track"><div class="fill" id="progressFill"></div></div>
+  <div class="tools"><strong>Mis palitos</strong><span>Toca un palito para marcarlo</span></div>
+  <div id="groups" class="groups"><div class="empty">Introduce un número para empezar.</div></div>
+  <div class="success" id="success">¡Muy bien! Has completado todas tus tareas.<small>Ya puedes crear un contador nuevo.</small></div>
+</section>
+<div class="bottom"><button class="secondary" id="newButton" type="button">Nuevo contador</button></div>
+</main>
+<script>
+let total=0, completed=new Set();
+const groupsEl=document.getElementById('groups'), progressText=document.getElementById('progressText'), progressFill=document.getElementById('progressFill'), success=document.getElementById('success'), input=document.getElementById('totalInput');
+function makeTally(start,count,groupIndex){
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 120 64');svg.setAttribute('class','tally');svg.setAttribute('role','group');svg.setAttribute('aria-label',`Grupo ${groupIndex+1}`);
+  const positions=[15,37,59,81];
+  for(let j=0;j<count;j++){
+    const idx=start+j, groupPos=j;
+    let x1,y1,x2,y2;
+    if(groupPos<4){x1=positions[groupPos];x2=x1;y1=9;y2=55;}
+    else{x1=8;x2=88;y1=52;y2=12;}
+    const line=document.createElementNS(ns,'line');
+    line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+    line.setAttribute('class','stick'+(completed.has(idx)?' done':''));
+    line.setAttribute('tabindex','0');line.setAttribute('role','button');
+    line.setAttribute('aria-label',`Palito ${idx+1}, ${completed.has(idx)?'completado':'pendiente'}`);
+    const hit=document.createElementNS(ns,'line');
+    hit.setAttribute('x1',x1);hit.setAttribute('y1',y1);hit.setAttribute('x2',x2);hit.setAttribute('y2',y2);hit.setAttribute('class','stick-hit');
+    const toggle=()=>{completed.has(idx)?completed.delete(idx):completed.add(idx);render();};
+    hit.addEventListener('click',toggle);line.addEventListener('click',toggle);
+    line.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    svg.append(hit,line);
+  }
+  return svg;
+}
+function render(){
+  groupsEl.innerHTML='';
+  if(!total){groupsEl.innerHTML='<div class="empty">Introduce un número para empezar.</div>';}
+  else{
+    const groupCount=Math.ceil(total/5);
+    for(let g=0;g<groupCount;g++){
+      const start=g*5,count=Math.min(5,total-start),card=document.createElement('div');
+      card.className='group';
+      const label=document.createElement('div');label.className='group-number';label.textContent=`Grupo ${g+1}`;
+      card.append(label,makeTally(start,count,g));groupsEl.append(card);
+    }
+  }
+  const done=completed.size;
+  progressText.textContent=`${done} de ${total} completados`;
+  progressFill.style.width=(total?done/total*100:0)+'%';
+  success.classList.toggle('show',total>0&&done===total);
+}
+function createCounter(n){total=n;completed=new Set();render();input.value=n;}
+document.getElementById('numberForm').addEventListener('submit',e=>{e.preventDefault();const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=500)createCounter(n);else{input.focus();input.reportValidity();}});
+document.getElementById('resetButton').addEventListener('click',()=>{completed=new Set();render();});
+document.getElementById('newButton').addEventListener('click',()=>{total=0;completed=new Set();input.value='';render();input.focus();});
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+render();
+</script>
+</body>
+</html>
