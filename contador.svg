@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+  <defs>
+    <!-- Fondo degradado oscuro del icono -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05080b" />
+      <stop offset="50%" stop-color="#080d12" />
+      <stop offset="100%" stop-color="#060a0e" />
+    </linearGradient>
+
+    <!-- Degradado del borde neón -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#19d466" />
+      <stop offset="50%" stop-color="#13b856" />
+      <stop offset="100%" stop-color="#1ae06c" />
+    </linearGradient>
+
+    <!-- Degradado vertical de las 4 barras -->
+    <linearGradient id="verticalBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#58fcb6" />
+      <stop offset="50%" stop-color="#3cf9a4" />
+      <stop offset="100%" stop-color="#1aee92" />
+    </linearGradient>
+
+    <!-- Degradado de la barra diagonal -->
+    <linearGradient id="diagBarGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3bf9a5" />
+      <stop offset="50%" stop-color="#47faa9" />
+      <stop offset="100%" stop-color="#52fbb1" />
+    </linearGradient>
+
+    <!-- Resplandor neón exterior del contorno -->
+    <filter id="neonGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur1" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur1" />
+        <feMergeNode in="blur2" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Sombra proyectada por la barra diagonal sobre las verticales -->
+    <filter id="diagShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <!-- Fondo negro exterior -->
+  <rect width="1254" height="1254" fill="#000000" />
+
+  <!-- Contenedor principal (squircle / rectángulo redondeado) -->
+  <rect x="44" y="42" width="1166" height="1166" rx="285" ry="285"
+        fill="url(#bgGrad)" />
+
+  <!-- Borde luminoso verde neón -->
+  <rect x="44" y="42" width="1166" height="1166" rx="285" ry="285"
+        fill="none" stroke="url(#borderGrad)" stroke-width="5"
+        filter="url(#neonGlow)" />
+
+  <!-- Grupo de las 4 barras verticales -->
+  <g fill="url(#verticalBarGrad)">
+    <rect x="294" y="274" width="112" height="687" rx="56" ry="56" />
+    <rect x="483" y="274" width="111" height="687" rx="56" ry="56" />
+    <rect x="671" y="273" width="110" height="688" rx="55" ry="55" />
+    <rect x="858" y="273" width="109" height="688" rx="54.5" ry="54.5" />
+  </g>
+
+  <!-- Barra diagonal (quinta marca de conteo) con sombra -->
+  <line x1="218" y1="836" x2="1050" y2="427"
+        stroke="url(#diagBarGrad)" stroke-width="110" stroke-linecap="round"
+        filter="url(#diagShadow)" />
+</svg>
