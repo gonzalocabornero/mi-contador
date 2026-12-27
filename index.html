@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#f5f7f5">
 <meta name="description" content="Contador visual con palitos de cinco.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="contador.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="contador.svg">
 <title>Mi contador</title>
 <style>
 :root{--bg:#f5f7f5;--card:#fff;--ink:#17221b;--muted:#758078;--green:#159447;--line:#dfe7e0;--done:#171b18}
@@ -59,7 +61,7 @@ button:active{transform:scale(.98)}button.secondary{background:#edf2ed;color:#26
 let total=0, completed=new Set();
 const groupsEl=document.getElementById('groups'), progressText=document.getElementById('progressText'), progressFill=document.getElementById('progressFill'), success=document.getElementById('success'), input=document.getElementById('totalInput');
 function makeTally(start,count,groupIndex){
-  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  const ns='http://w3.org', svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 120 64');svg.setAttribute('class','tally');svg.setAttribute('role','group');svg.setAttribute('aria-label',`Grupo ${groupIndex+1}`);
   const positions=[15,37,59,81];
   for(let j=0;j<count;j++){
