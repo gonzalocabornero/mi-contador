@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7f5">
 <meta name="description" content="Contador visual con palitos de cinco.">
-<link rel="manifest" href="manifest.json">
 <link rel="icon" href="contador.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="contador.svg">
+<link rel="apple-touch-icon" id="appleIcon" href="contador.svg">
 <title>Mi contador</title>
 <style>
 :root{--bg:#f5f7f5;--card:#fff;--ink:#17221b;--muted:#758078;--green:#159447;--line:#dfe7e0;--done:#171b18}
@@ -58,8 +57,47 @@ button:active{transform:scale(.98)}button.secondary{background:#edf2ed;color:#26
 <div class="bottom"><button class="secondary" id="newButton" type="button">Nuevo contador</button></div>
 </main>
 <script>
+// 1. Generar manifiesto con iconos PNG 192x192 y 512x512 en memoria a partir de contador.svg
+(function setupDynamicPWA() {
+  const img = new Image();
+  img.onload = () => {
+    const renderPng = (size) => {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      c.getContext('2d').drawImage(img, 0, 0, size, size);
+      return c.toDataURL('image/png');
+    };
+    const png192 = renderPng(192);
+    const png512 = renderPng(512);
+    document.getElementById('appleIcon').href = png192;
+
+    const baseUrl = location.href.substring(0, location.href.lastIndexOf('/') + 1);
+    const manifest = {
+      name: "Mi contador de palitos",
+      short_name: "Mi contador",
+      start_url: baseUrl,
+      scope: baseUrl,
+      display: "standalone",
+      background_color: "#f5f7f5",
+      theme_color: "#f5f7f5",
+      description: "Contador visual con palitos agrupados de cinco.",
+      icons: [
+        { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+    document.head.appendChild(link);
+  };
+  img.src = 'contador.svg';
+})();
+
+// 2. Lógica del contador
 let total=0, completed=new Set();
 const groupsEl=document.getElementById('groups'), progressText=document.getElementById('progressText'), progressFill=document.getElementById('progressFill'), success=document.getElementById('success'), input=document.getElementById('totalInput');
+
 function makeTally(start,count,groupIndex){
   const ns='http://w3.org', svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 120 64');svg.setAttribute('class','tally');svg.setAttribute('role','group');svg.setAttribute('aria-label',`Grupo ${groupIndex+1}`);
@@ -83,6 +121,7 @@ function makeTally(start,count,groupIndex){
   }
   return svg;
 }
+
 function render(){
   groupsEl.innerHTML='';
   if(!total){groupsEl.innerHTML='<div class="empty">Introduce un número para empezar.</div>';}
@@ -100,6 +139,7 @@ function render(){
   progressFill.style.width=(total?done/total*100:0)+'%';
   success.classList.toggle('show',total>0&&done===total);
 }
+
 function createCounter(n){total=n;completed=new Set();render();input.value=n;}
 document.getElementById('numberForm').addEventListener('submit',e=>{e.preventDefault();const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=500)createCounter(n);else{input.focus();input.reportValidity();}});
 document.getElementById('resetButton').addEventListener('click',()=>{completed=new Set();render();});
